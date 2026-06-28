@@ -1,0 +1,40 @@
+# ==========================================
+# Global Environment & Secrets
+# ==========================================
+.env
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# ==========================================
+# V3 Core Exclusions
+# ==========================================
+# Personal AI Memory / Local DBs
+jarvis_memory.db
+*.db
+
+# Data Buffers
+inputs/
+
+# OS & File Manager Artifacts
+.directory
+.DS_Store
+
+# ==========================================
+# V2 Legacy Archive Exclusions
+# ==========================================
+# Legacy Databases
+jarvis_v2/jarvis_memory.db
+
+# Heavy Model Weights & Binaries
+jarvis_v2/model/
+jarvis_v2/piper/
+jarvis_v2/voices/
+
+# Configuration & Hardcoded Keys/Tokens
+jarvis_v2/brain.json
+jarvis_v2/workspace*.json
+
+# Temporary/Scratch Files
+jarvis_v2/test.txt

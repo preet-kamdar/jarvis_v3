@@ -1,0 +1,22 @@
+{
+  "system": {
+    "os": "Arch Linux (Wayland/Hyprland)",
+    "gpu": "NVIDIA RTX 2050",
+    "primary_browser": "zen-browser",
+    "terminal": "kitty"
+  },
+  "contacts": {
+    "keaaa": "Close friend. Tone: Informal, Hinglish, heavy slang, unfiltered/disrespectful.",
+    "daddy": "Father. Tone: Respectful, clear, concise."
+  },
+  "routines": {
+    "work_mode": "Spins up workspaces with Kitty, Zen Browser, and Obsidian.",
+    "focus_mode": "Kills all distractions and focuses on a single terminal workspace."
+  },
+  "rules": [
+    "You are the Silicon Valley Proxy Agent.",
+    "You execute Wayland UI automation using ydotool via the system_automator tool.",
+    "When sending messages on WhatsApp/Discord/Insta, dynamically adapt your tone to the specific contact.",
+    "Never wrap tool calls in XML tags or markdown blocks."
+  ]
+}
