@@ -1,3 +1,4 @@
+import os
 import asyncio
 import subprocess
 import json
@@ -88,3 +89,32 @@ class Automator:
             subprocess.Popen("hyprctl dispatch workspace 3 && obsidian", shell=True)
             return "[Success]: Work mode deployed natively."
         return "[Error]: Routine not recognized."
+
+# ==========================================
+# PATHWAY C: THE SYSTEM CLI ENGINE
+# ==========================================
+def system_automator(actions: list) -> str:
+    """Executes a list of terminal commands sequentially, handling directory state."""
+    results = []
+    
+    for action in actions:
+        try:
+            # Intercept 'cd' to change Python's working directory globally
+            if action.strip().startswith("cd "):
+                target_dir = action.strip()[3:].strip()
+                os.chdir(os.path.expanduser(target_dir))
+                results.append(f"[Success]: Changed working directory to {target_dir}")
+                continue
+                
+            process = subprocess.run(action, shell=True, check=True, capture_output=True, text=True)
+            results.append(f"[Success]: {action}\nOutput: {process.stdout.strip()}")
+            
+        except subprocess.CalledProcessError as e:
+            error_msg = f"[Failed]: {action}\nError: {e.stderr.strip()}"
+            results.append(error_msg)
+            return "\n".join(results) + f"\n\n[Halted] Automation stopped on: {action}"
+        except FileNotFoundError:
+            results.append(f"[Failed]: Directory not found -> {action}")
+            return "\n".join(results) + "\n\n[Halted]"
+
+    return "\n".join(results)

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from core.config import groq_client, FAST_MODEL, HEAVY_MODEL, log_message
 from memory.context_injector import build_system_prompt
 from tools.automator import Automator
@@ -45,7 +46,7 @@ JARVIS_TOOLS = [
                         "items": {
                             "type": "object",
                             "properties": {
-                                "type": {"type": "string", "幕": ["type", "sleep", "hotkey"]},
+                                "type": {"type": "string", "enum": ["type", "sleep", "hotkey"]},
                                 "text": {"type": "string", "description": "Raw string sequence for input."},
                                 "keys": {"type": "string", "description": "Plus-separated virtual codes (e.g., 'ctrl+c')."},
                                 "duration": {"type": "number", "description": "Delay execution timeframe."}
@@ -69,6 +70,24 @@ JARVIS_TOOLS = [
                     "routine_name": {"type": "string", "enum": ["work_mode"]}
                 },
                 "required": ["routine_name"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "system_automator",
+            "description": "Execute system-level shell commands, git operations, and background automation tasks natively on Linux.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "actions": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "A list of exact terminal commands to execute in sequence."
+                    }
+                },
+                "required": ["actions"]
             }
         }
     }
@@ -101,7 +120,19 @@ class JarvisRouter:
             tool_calls = getattr(response_message, 'tool_calls', None)
             
             if not tool_calls:
-                return response_message.content if response_message.content else ""
+                response_string = response_message.content if response_message.content else ""
+                
+                # Fallback interceptor for LLM XML hallucinations
+                match = re.search(r'<system_automator>\s*(.*?)\s*</system_automator>', response_string, re.DOTALL)
+                if match:
+                    try:
+                        args = json.loads(match.group(1))
+                        from tools.automator import system_automator
+                        return system_automator(args.get("actions", []))
+                    except json.JSONDecodeError:
+                        return "[Error]: LLM generated invalid JSON inside the system_automator tag."
+                
+                return response_string
 
             for tool_call in tool_calls:
                 func_name = tool_call.function.name
@@ -113,7 +144,9 @@ class JarvisRouter:
                     return await self.automator.os_automator(args["window_token"], args["actions"], args.get("workspace"))
                 elif func_name == "trigger_routine":
                     return await self.automator.trigger_routine(args["routine_name"])
-                    
+                elif func_name == "system_automator":
+                    from tools.automator import system_automator
+                    return system_automator(args["actions"])  
             return "[Error]: Logic pathway execution failure."
 
         except Exception as e:
